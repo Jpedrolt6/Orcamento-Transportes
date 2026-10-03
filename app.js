@@ -385,22 +385,27 @@ function calcularPrecoMotoBau(kmInt, qtdParadas, pedagio = 0) {
     base = 45;
   } else if (kmInt <= 15) {
     base = 50;
-  } else if (kmInt <= 80) {
-    base = 20 + (2 * kmInt);
+  } else if (kmInt <= 60) {
+    // 16–60 km: R$ 2/km + R$ 30, sempre arredondando para cima em múltiplos de R$ 5
+    base = Math.ceil(((2 * kmInt) + 30) / 5) * 5;
   } else {
-    base = 180 + (kmInt - 80) * 3;
+    // Acima de 60 km: R$ 150 + R$ 3 por km excedente, arredondando para cima em múltiplos de R$ 5
+    base = Math.ceil((150 + ((kmInt - 60) * 3)) / 5) * 5;
   }
 
   // Acréscimos para viagens longas
-  if (kmInt >= 700) {
-    base += 400;
-  } else if (kmInt >= 400) {
-    base += 200;
+  // Até 250 km: sem adicional
+  // 251–350 km: +R$ 150
+  // 351–500 km: +R$ 300
+  // Depois: +R$ 150 a cada novo bloco de 150 km
+  if (kmInt > 250) {
+    if (kmInt <= 350) {
+      base += 150;
+    } else {
+      base += 300 + (Math.floor((kmInt - 351) / 150) * 150);
+    }
   }
 
-  // resto do seu código...
-
-  
   const taxaParadas = Math.max(0, Number(qtdParadas) || 0) * 5;
   const total = base + taxaParadas + (Number(pedagio) || 0);
   return Math.max(0, Math.round(total));
@@ -430,19 +435,31 @@ function tarifaDegrau(kmInt, ate30Valor, pos30PorKm){
   return ate30Valor + pos30PorKm * (k - 30);
 }
 function calcularPrecoFiorino(kmInt, qtdParadas = 0, pedagio = 0){
-  const base = tarifaDegrau(kmInt, 200, 4);
+  let base = 0;
+  if (kmInt <= 19) base = 200;
+  else if (kmInt <= 30) base = 250;
+  else base = 250 + (4 * (kmInt - 30));
+
   const taxaParadas = Math.max(0, Number(qtdParadas) || 0) * 10;
   const total = base + taxaParadas + (Number(pedagio) || 0);
   return Math.max(0, Math.round(total));
 }
 function calcularPrecoHRDucato(kmInt, qtdParadas = 0, pedagio = 0){
-  const base = tarifaDegrau(kmInt, 300, 5);
+  let base = 0;
+  if (kmInt <= 19) base = 300;
+  else if (kmInt <= 30) base = 350;
+  else base = 350 + (5 * (kmInt - 30));
+
   const taxaParadas = Math.max(0, Number(qtdParadas) || 0) * 20;
   const total = base + taxaParadas + (Number(pedagio) || 0);
   return Math.max(0, Math.round(total));
 }
 function calcularPrecoIvecoMaster(kmInt, qtdParadas = 0, pedagio = 0){
-  const base = tarifaDegrau(kmInt, 400, 6);
+  let base = 0;
+  if (kmInt <= 19) base = 400;
+  else if (kmInt <= 30) base = 450;
+  else base = 450 + (6 * (kmInt - 30));
+
   const taxaParadas = Math.max(0, Number(qtdParadas) || 0) * 20;
   const total = base + taxaParadas + (Number(pedagio) || 0);
   return Math.max(0, Math.round(total));
